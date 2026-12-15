@@ -6,7 +6,7 @@
       "command": "npx",
       "args": [
         "--yes",
-        "https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.4.tgz"
+        "https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.5.tgz"
       ],
       "env": {
         "CALL_GROKBOT_AUTH_MODE": "browser"

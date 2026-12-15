@@ -253,6 +253,69 @@ describe('conversation lifecycle', () => {
     ).toBeUndefined();
     expect(f.backend.sends).toHaveLength(2);
   });
+  it('keeps late history out of the answer across a zero-wait ask and check', async () => {
+    const f = fixture(dir);
+    await f.conversations.ask({ message: 'first', wait_seconds: 1 });
+    f.backend.entries.push({
+      seq: '2',
+      entryKind: 'send-message',
+      body: Buffer.from('old').toString('base64'),
+    });
+    f.backend.replayDelay = 350;
+    const sent = await f.conversations.ask({
+      message: 'next',
+      wait_seconds: 0,
+    });
+    expect(sent.status).toBe('running');
+    await sleep(60);
+    const early = await f.conversations.check({ wait_seconds: 0 });
+    expect(early.status).toBe('running');
+    const r = await f.conversations.check({ wait_seconds: 2 });
+    expect(r.earlierReplies).toEqual(['old']);
+    expect(r.reply).toBe('fixture-reply');
+    expect(r.status).toBe('finished');
+    expect(r.messageSent).toBeUndefined();
+    expect(f.backend.sends).toHaveLength(2);
+    expect(
+      (await f.conversations.check({ wait_seconds: 0 })).reply,
+    ).toBeUndefined();
+  });
+  it('waits for unread rows on an idle contact even after an earlier settlement', async () => {
+    const f = fixture(dir);
+    await f.conversations.ask({ message: 'first', wait_seconds: 1 });
+    f.backend.entries.push({
+      seq: '2',
+      entryKind: 'send-message',
+      body: Buffer.from('late').toString('base64'),
+    });
+    f.backend.replayDelay = 300;
+    expect((await f.conversations.check({ wait_seconds: 0 })).status).toBe(
+      'running',
+    );
+    expect(await f.conversations.check({ wait_seconds: 2 })).toMatchObject({
+      status: 'finished',
+      reply: 'late',
+    });
+  });
+  it('does not finish an ordinary turn on a settlement before the reply is visible', async () => {
+    const f = fixture(dir);
+    f.backend.neverFinish = true;
+    await f.conversations.ask({ message: 'first', wait_seconds: 0 });
+    f.backend.busy = false;
+    f.backend.settlement = 'after';
+    expect((await f.conversations.check({ wait_seconds: 1 })).status).toBe(
+      'running',
+    );
+    f.backend.entries.push({
+      seq: '1',
+      entryKind: 'send-message',
+      body: Buffer.from('late').toString('base64'),
+    });
+    expect(await f.conversations.check({ wait_seconds: 1 })).toMatchObject({
+      status: 'finished',
+      reply: 'late',
+    });
+  });
   it('filters local contact metadata through the configured allowlist', async () => {
     const f = fixture(dir);
     await f.conversations.ask({ message: 'first', wait_seconds: 1 });

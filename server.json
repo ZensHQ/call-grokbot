@@ -7,14 +7,14 @@
     "url": "https://github.com/ZensHQ/call-grokbot",
     "source": "github"
   },
-  "version": "0.1.5",
+  "version": "0.1.6",
   "websiteUrl": "https://zens.ai",
   "packages": [
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "call-grokbot",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

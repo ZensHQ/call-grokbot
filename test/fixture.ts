@@ -21,6 +21,7 @@ export class FakeBackend extends Backend {
   clientOnly = false;
   noSettlement = false;
   delay = 20;
+  replayDelay = 0;
   private listeners = new Set<(frame: Frame) => void>();
   override async bots() {
     this.botCalls++;
@@ -43,7 +44,10 @@ export class FakeBackend extends Backend {
       isComposingMessage: false,
       isRetrying: false,
       hasRunningSubagents: false,
-      lastTurnSettlement: { turnId: this.settlement, outcome: 'success' },
+      lastTurnSettlement: {
+        turnId: this.settlement,
+        outcome: this.settlement === 'interrupted' ? 'interrupted' : 'success',
+      },
     };
   }
   override async *watch(
@@ -56,6 +60,14 @@ export class FakeBackend extends Backend {
     this.listeners.add(listener);
     try {
       yield {
+        agentState: {
+          snapshot: true,
+          live: this.missingState || this.clientOnly ? [] : [this.live()],
+          client: this.clientOnly ? [{ agentId: 'fixture-bot' }] : [],
+        },
+      };
+      if (this.replayDelay) await sleep(this.replayDelay, signal);
+      yield {
         rows: {
           agentId: 'fixture-bot',
           sessionId: '',
@@ -63,13 +75,6 @@ export class FakeBackend extends Backend {
           entries: this.entries.filter(
             (e) => BigInt(e.updatedSeq ?? e.seq) > BigInt(contact.cursor),
           ),
-        },
-      };
-      yield {
-        agentState: {
-          snapshot: true,
-          live: this.missingState || this.clientOnly ? [] : [this.live()],
-          client: this.clientOnly ? [{ agentId: 'fixture-bot' }] : [],
         },
       };
       while (!signal.aborted) {

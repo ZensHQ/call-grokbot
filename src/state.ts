@@ -14,6 +14,8 @@ const contactSchema = z.object({
   lastContactAt: z.string(),
   pending: z.boolean().default(false),
   messageId: z.string().optional(),
+  replyBoundary: z.string().regex(/^\d+$/).optional(),
+  receivedReply: z.boolean().optional(),
   baselineSettlement: z.string().optional(),
   sawBusy: z.boolean().optional(),
   interrupted: z.boolean().optional(),

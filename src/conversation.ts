@@ -351,6 +351,8 @@ export class Conversations {
             ...contact,
             pending: true,
             messageId,
+            replyBoundary: boundary,
+            receivedReply: false,
             baselineSettlement: monitor.settlement,
             sawBusy: false,
             interrupted: false,
@@ -481,6 +483,9 @@ export class Conversations {
     ctx: CallContext,
     boundary?: string,
   ): Promise<Result> {
+    // A zero-wait ask can return before the stream finishes replaying old
+    // rows. Keep its sequence boundary across checks and process restarts.
+    const cutoff = boundary ?? contact.replyBoundary;
     const end = Date.now() + seconds * 1000;
     let progressAt = Date.now();
     let finished = false;
@@ -488,15 +493,54 @@ export class Conversations {
       ctx.signal?.throwIfAborted();
       if (monitor.error) throw monitor.error;
       if (monitor.finished(contact, this.config.settleMs)) {
-        finished = true;
-        break;
+        // State snapshots can precede transcript delivery. Check the tail
+        // after settlement and never advance a cursor from metadata alone.
+        const tail = await this.backend.history(
+          contact.agentId,
+          contact.sessionId,
+          id,
+          ctx.signal,
+        );
+        if (tail.generation !== contact.generation)
+          throw new AppError(
+            'TRANSCRIPT_RESET',
+            'Transcript generation changed. Read position preserved.',
+          );
+        if (monitor.error) throw monitor.error;
+        const caughtUp = tail.entries.every(
+          (e) => BigInt(e.updatedSeq ?? e.seq) <= BigInt(monitor.cursor),
+        );
+        const hasReply =
+          contact.receivedReply ||
+          monitor
+            .replies()
+            .some(
+              (r) => cutoff === undefined || BigInt(r.seq) > BigInt(cutoff),
+            );
+        const interrupted =
+          contact.interrupted ||
+          /interrupt|cancel/i.test(monitor.outcome ?? '');
+        if (
+          caughtUp &&
+          (!contact.pending || hasReply || interrupted) &&
+          monitor.finished(contact, this.config.settleMs)
+        ) {
+          finished = true;
+          break;
+        }
       }
       if (Date.now() >= end) break;
       if (Date.now() - progressAt >= 10000) {
         await ctx.progress?.();
         progressAt = Date.now();
       }
-      await sleep(Math.min(100, Math.max(1, end - Date.now())), ctx.signal);
+      await sleep(
+        Math.min(
+          monitor.finished(contact, this.config.settleMs) ? 500 : 100,
+          Math.max(1, end - Date.now()),
+        ),
+        ctx.signal,
+      );
     }
     const current = await this.backend.auth.identity(false, ctx.signal);
     if (current.subject !== id.subject)
@@ -505,19 +549,24 @@ export class Conversations {
         'The signed-in account changed. Results and read positions were preserved.',
       );
     ctx.signal?.throwIfAborted();
+    if (monitor.error) throw monitor.error;
     const replies = monitor.replies();
     const earlier =
-      boundary === undefined
+      cutoff === undefined
         ? []
         : replies
-            .filter((r) => BigInt(r.seq) <= BigInt(boundary))
+            .filter((r) => BigInt(r.seq) <= BigInt(cutoff))
             .map((r) => r.text);
     const latest = replies
-      .filter((r) => boundary === undefined || BigInt(r.seq) > BigInt(boundary))
+      .filter((r) => cutoff === undefined || BigInt(r.seq) > BigInt(cutoff))
       .map((r) => r.text);
     await this.contacts.save(this.account(id), {
       ...contact,
       cursor: monitor.cursor,
+      replyBoundary: finished ? undefined : cutoff,
+      receivedReply: finished
+        ? undefined
+        : !!contact.receivedReply || latest.length > 0,
       sawBusy: monitor.sawBusy,
       pending: finished ? false : contact.pending,
     });

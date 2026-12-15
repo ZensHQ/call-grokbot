@@ -29,14 +29,14 @@ https://github.com/user-attachments/assets/d89194ec-7d43-44d2-9116-a3007e1f2c22
 
 macOS 使用官方 CLI 儲存在鑰匙圈的登入資料，Linux 與 Windows 則使用官方 CLI 的驗證檔案。不要將權杖複製到 MCP 設定中。真實帳號的外掛流程已在 macOS 驗證；Linux 與 Windows 有 CI 測試，但尚未以真實帳號測試登入。
 
-目前**外掛版本為 0.1.4**，使用的 **npm 執行程式版本為 0.1.4**。啟動命令固定使用 npm 官方 tarball 網址，避免 npm 誤用目前同名的原始碼目錄，修復本儲存庫內的 `command not found` 與 MCP `CONNECTION_CLOSED`，也支援快取為空時的首次啟動，不需要全域安裝套件。
+目前**外掛版本為 0.1.5**，使用的 **npm 執行程式版本為 0.1.5**。啟動命令固定使用 npm 官方 tarball 網址，避免 npm 誤用目前同名的原始碼目錄，修復本儲存庫內的 `command not found` 與 MCP `CONNECTION_CLOSED`，也支援快取為空時的首次啟動，不需要全域安裝套件。
 
 ## Codex 外掛：安裝、登入與呼叫
 
 ### 1. 在終端機安裝外掛
 
 ```sh
-codex plugin marketplace add ZensHQ/call-grokbot --ref plugin-v0.1.4
+codex plugin marketplace add ZensHQ/call-grokbot --ref plugin-v0.1.5
 codex plugin add call-grokbot@call-grokbot
 codex plugin list
 ```
@@ -46,8 +46,8 @@ codex plugin list
 ### 2. 在終端機登入 Bot 所屬帳號
 
 ```sh
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.4.tgz login
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.4.tgz doctor
+npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.5.tgz login
+npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.5.tgz doctor
 ```
 
 `login` 會執行官方 Cursor CLI 的 `agent login`。在瀏覽器中選擇擁有該 Bot 的帳號，完成可能出現的安全檢查。`doctor` 應顯示 `"authenticated": true`、`"authMode": "browser"` 與 `"cursorCliFound": true`，不會輸出憑證內容。
@@ -97,8 +97,8 @@ claude plugin list
 ### 2. 在終端機登入 Bot 所屬帳號
 
 ```sh
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.4.tgz login
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.4.tgz doctor
+npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.5.tgz login
+npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.5.tgz doctor
 ```
 
 在官方 Cursor CLI 的瀏覽器登入流程中，選擇 Bot 所屬帳號。確認 `doctor` 回傳 `"authenticated": true`、`"authMode": "browser"` 與 `"cursorCliFound": true`。若同一台電腦已為 Codex 外掛完成登入，兩種外掛會共用該官方 CLI 工作階段，執行上方的 `doctor` 命令確認即可，不必重複登入。
@@ -134,7 +134,7 @@ claude
 | 狀況 | 處理方式 |
 | --- | --- |
 | `call-grokbot: command not found` | 外掛不會安裝全域執行命令。請使用上方固定官方 tarball 網址的 `npx` 命令，執行 `login` 或 `doctor`。 |
-| 在 call-grokbot 原始碼目錄出現 `command not found` 或 `CONNECTION_CLOSED` | 更新至外掛 0.1.4 並使用固定的 npm tarball 網址。只修正終端機命令不會更新已安裝外掛的啟動設定；舊的 `--global` 暫時方案在空快取下仍可能失敗。 |
+| 在 call-grokbot 原始碼目錄出現 `command not found` 或 `CONNECTION_CLOSED` | 更新至外掛 0.1.5 並使用固定的 npm tarball 網址。只修正終端機命令不會更新已安裝外掛的啟動設定；舊的 `--global` 暫時方案在空快取下仍可能失敗。 |
 | `CLI_MISSING` | 透過上方連結安裝 Cursor 官方 CLI。若位於非標準路徑，請用 `CALL_GROKBOT_CURSOR_CLI` 指定執行檔的絕對路徑。 |
 | `AUTH_REQUIRED` 或 `AUTH_EXPIRED` | 重新執行固定版本的 `npx` 登入命令，完成瀏覽器登入後再執行 `doctor`。MCP 啟動時不會自行開啟瀏覽器。 |
 | 看不到技能或 MCP 工具 | 用 `codex plugin list` 或 `claude plugin list` 確認已安裝並啟用，再開啟新工作階段。僅設定 MCP 時不會附帶技能。 |
@@ -148,7 +148,7 @@ Codex 市集若固定在舊標籤，不會自動切換至新標籤。在終端�
 ```sh
 codex plugin remove call-grokbot@call-grokbot
 codex plugin marketplace remove call-grokbot
-codex plugin marketplace add ZensHQ/call-grokbot --ref plugin-v0.1.4
+codex plugin marketplace add ZensHQ/call-grokbot --ref plugin-v0.1.5
 codex plugin add call-grokbot@call-grokbot
 ```
 
@@ -168,14 +168,14 @@ claude plugin update call-grokbot@call-grokbot --scope user
 先在終端機完成相同的登入檢查：
 
 ```sh
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.4.tgz login
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.4.tgz doctor
+npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.5.tgz login
+npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.5.tgz doctor
 ```
 
 在終端機為 Codex 註冊伺服器：
 
 ```sh
-codex mcp add call-grokbot -- npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.4.tgz
+codex mcp add call-grokbot -- npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.5.tgz
 ```
 
 若需要 Bot 允許清單或較長的逾時設定，可在 `~/.codex/config.toml` 設定同一個項目：
@@ -183,7 +183,7 @@ codex mcp add call-grokbot -- npx --yes https://registry.npmjs.org/call-grokbot/
 ```toml
 [mcp_servers.call-grokbot]
 command = "npx"
-args = ["--yes", "https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.4.tgz"]
+args = ["--yes", "https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.5.tgz"]
 startup_timeout_sec = 30
 tool_timeout_sec = 660
 env = { CALL_GROKBOT_AGENTS = "Research Bot" }
@@ -192,7 +192,7 @@ env = { CALL_GROKBOT_AGENTS = "Research Bot" }
 在終端機為 Claude Code 註冊伺服器：
 
 ```sh
-claude mcp add --transport stdio --scope user call-grokbot -- npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.4.tgz
+claude mcp add --transport stdio --scope user call-grokbot -- npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.5.tgz
 ```
 
 也可在信任的專案中使用以下 `.mcp.json`，取代 user 範圍的設定：
@@ -202,7 +202,7 @@ claude mcp add --transport stdio --scope user call-grokbot -- npx --yes https://
   "mcpServers": {
     "call-grokbot": {
       "command": "npx",
-      "args": ["--yes", "https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.4.tgz"],
+      "args": ["--yes", "https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.5.tgz"],
       "env": {
         "CALL_GROKBOT_AUTH_MODE": "browser",
         "CALL_GROKBOT_AGENTS": "Research Bot"
@@ -216,7 +216,7 @@ claude mcp add --transport stdio --scope user call-grokbot -- npx --yes https://
 
 ## 選用：全域安裝或從原始碼執行
 
-若想直接使用全域命令，先執行 `npm install --global call-grokbot@0.1.4`。之後即可用 `call-grokbot login`、`call-grokbot doctor` 等子命令，取代固定網址的 `npx` 寫法。
+若想直接使用全域命令，先執行 `npm install --global call-grokbot@0.1.5`。之後即可用 `call-grokbot login`、`call-grokbot doctor` 等子命令，取代固定網址的 `npx` 寫法。
 
 從原始碼執行：
 
@@ -242,7 +242,7 @@ node dist/cli.js doctor
 
 只有允許清單中恰有一個 Bot 時，才能省略 `agent`。`wait_seconds` 預設 **45**，範圍為 **0–600**；0 代表讀取初始狀態後立即回傳。結果包含 `status: "running" | "finished"`，也可能有 `reply`。`running` 時應使用 `check`，不要再次 `ask`。`finished` 必須有實際執行狀態與回合完成的依據，不能只憑第一則確認訊息判斷。遭中斷的回合可能在沒有回覆的情況下結束。
 
-`ask` 可能回傳 `earlierReplies`，代表較早的未讀回覆，請與本次任務的答案分開。`check` 會推進本機游標，因此再次檢查不會重複回傳已讀回覆。游標一律保留為十進位字串，即使數值超過 JavaScript 安全整數範圍也不例外。內部工具步驟不會當成回覆輸出。
+`ask` 和 `check` 都可能回傳 `earlierReplies`，代表較早的未讀回覆，請與本次任務的答案分開。`check` 會推進本機游標，因此再次檢查不會重複回傳已讀回覆。游標一律保留為十進位字串，即使數值超過 JavaScript 安全整數範圍也不例外。內部工具步驟不會當成回覆輸出。
 
 任務提示範例：
 
@@ -251,9 +251,9 @@ node dist/cli.js doctor
 ## 到期、重新登入與登出
 
 ```sh
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.4.tgz auth status
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.4.tgz auth refresh
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.4.tgz logout
+npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.5.tgz auth status
+npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.5.tgz auth refresh
+npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.5.tgz logout
 ```
 
 預設驗證方式是 `browser`，即使設有 `CURSOR_API_KEY` 也不會改變。若瀏覽器位於另一台電腦，可設定 `NO_OPEN_BROWSER=1` 執行登入，讓官方 CLI 印出登入網址。
