@@ -18,6 +18,7 @@ export class FakeBackend extends Backend {
   failTurn = false;
   foreignFrames = false;
   missingState = false;
+  clientOnly = false;
   noSettlement = false;
   delay = 20;
   private listeners = new Set<(frame: Frame) => void>();
@@ -67,7 +68,8 @@ export class FakeBackend extends Backend {
       yield {
         agentState: {
           snapshot: true,
-          live: this.missingState ? [] : [this.live()],
+          live: this.missingState || this.clientOnly ? [] : [this.live()],
+          client: this.clientOnly ? [{ agentId: 'fixture-bot' }] : [],
         },
       };
       while (!signal.aborted) {

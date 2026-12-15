@@ -35,12 +35,15 @@ const liveSchema = z.object({
     .optional(),
 });
 export type Live = z.infer<typeof liveSchema>;
+// Client records identify the bot but contain no per-session activity flags.
+const clientSchema = z.object({ agentId: z.string().min(1) });
 const frameSchema = z.object({
   connected: z.object({}).optional(),
   agentState: z
     .object({
       snapshot: z.boolean().optional(),
       live: z.array(liveSchema).default([]),
+      client: z.array(clientSchema).optional(),
     })
     .optional(),
   rows: z
@@ -85,6 +88,7 @@ export class Backend {
     const readonly = [
       'ListGrokBotAgents',
       'ListGrokBotAgentSessions',
+      'ListGrokBotAgentStatuses',
       'ListGrokBotTranscriptEntries',
       'GetGrokBotSendStatus',
       'WatchGrokBotTranscripts',
@@ -228,6 +232,28 @@ export class Backend {
       id,
       signal,
     );
+  }
+  async agentStatus(agentId: string, id: Identity, signal: AbortSignal) {
+    const { statuses } = await this.rpc(
+      'ListGrokBotAgentStatuses',
+      { agentIds: [agentId] },
+      z.object({
+        statuses: z
+          .array(
+            z.object({
+              agentId: z.string().min(1),
+              client: clientSchema.optional(),
+              live: liveSchema.optional(),
+              // ProtoJSON omits a false isRunning flag.
+              isRunning: z.boolean().default(false),
+            }),
+          )
+          .default([]),
+      }),
+      id,
+      signal,
+    );
+    return statuses.length === 1 ? statuses[0] : undefined;
   }
   history(
     agentId: string,

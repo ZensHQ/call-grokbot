@@ -73,6 +73,103 @@ describe('conversation lifecycle', () => {
     ).rejects.toMatchObject({ code: 'BOT_STATE_UNAVAILABLE' });
     expect(f.backend.sends).toHaveLength(0);
   });
+  describe('sparse live snapshots', () => {
+    const agentId = 'fixture-bot';
+    const idle = { agentId, client: { agentId }, isRunning: false };
+    function sparse() {
+      const f = fixture(dir);
+      f.backend.clientOnly = true;
+      const status = vi.spyOn(f.backend, 'agentStatus').mockResolvedValue(idle);
+      return { ...f, status };
+    }
+    it('confirms the default session before sending and waits for settlement', async () => {
+      const f = sparse();
+      const result = await f.conversations.ask({
+        message: 'task',
+        wait_seconds: 1,
+      });
+      expect(f.status).toHaveBeenCalledOnce();
+      expect(f.status.mock.calls[0]?.[0]).toBe(agentId);
+      expect(result).toMatchObject({
+        status: 'finished',
+        reply: 'fixture-reply',
+      });
+      expect(f.backend.sends).toHaveLength(1);
+    });
+    it('does not infer the state of a named session from an agent-level record', async () => {
+      const f = sparse();
+      vi.spyOn(f.conversations.backend, 'sessions').mockResolvedValue({
+        sessions: [{ sessionId: 'named-main', kind: 1 }],
+      });
+      await expect(
+        f.conversations.ask({ message: 'task', wait_seconds: 0 }),
+      ).rejects.toMatchObject({ code: 'BOT_STATE_UNAVAILABLE' });
+      expect(f.status).not.toHaveBeenCalled();
+      expect(f.backend.sends).toHaveLength(0);
+    });
+    it('keeps a pending turn open without settlement, even when the status is idle', async () => {
+      const f = sparse();
+      f.backend.neverFinish = true;
+      await f.conversations.ask({ message: 'task', wait_seconds: 0 });
+      expect((await f.conversations.check({ wait_seconds: 0 })).status).toBe(
+        'running',
+      );
+      await expect(
+        f.conversations.ask({ message: 'again', wait_seconds: 0 }),
+      ).rejects.toMatchObject({ code: 'BOT_PENDING' });
+      expect(f.backend.sends).toHaveLength(1);
+    });
+    it.each([
+      ['absent', undefined, 'BOT_STATE_UNAVAILABLE'],
+      ['foreign bot', { ...idle, agentId: 'foreign' }, 'BOT_STATE_UNAVAILABLE'],
+      [
+        'foreign client',
+        { ...idle, client: { agentId: 'foreign' } },
+        'BOT_STATE_UNAVAILABLE',
+      ],
+      ['busy', { ...idle, isRunning: true }, 'BOT_BUSY'],
+      [
+        'other session',
+        {
+          ...idle,
+          live: {
+            agentId,
+            sessionId: 'other',
+            isRunning: false,
+            isComposingMessage: false,
+            isRetrying: false,
+            hasRunningSubagents: false,
+          },
+        },
+        'BOT_STATE_UNAVAILABLE',
+      ],
+      [
+        'composing',
+        {
+          ...idle,
+          live: {
+            agentId,
+            sessionId: '',
+            isRunning: false,
+            isComposingMessage: true,
+            isRetrying: false,
+            hasRunningSubagents: false,
+          },
+        },
+        'BOT_BUSY',
+      ],
+    ] as const)(
+      'refuses to send on %s status',
+      async (_label, status, code) => {
+        const f = sparse();
+        f.status.mockResolvedValue(status);
+        await expect(
+          f.conversations.ask({ message: 'task', wait_seconds: 0 }),
+        ).rejects.toMatchObject({ code });
+        expect(f.backend.sends).toHaveLength(0);
+      },
+    );
+  });
   it('wait_seconds=0 returns and check resumes without another send', async () => {
     const f = fixture(dir);
     f.backend.delay = 80;

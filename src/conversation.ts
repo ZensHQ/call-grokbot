@@ -1,6 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import type { Identity } from './auth.js';
-import { type Backend, type Entry, type Live, replyText } from './backend.js';
+import {
+  type Backend,
+  type Entry,
+  type Frame,
+  type Live,
+  replyText,
+} from './backend.js';
 import { type Config, resolveName } from './config.js';
 import { AppError, sleep } from './errors.js';
 import { type Contact, type Contacts, fingerprint } from './state.js';
@@ -56,9 +62,11 @@ class Monitor {
             if (live) this.updateLive(live);
             if (frame.agentState.snapshot) {
               if (!live)
-                throw new AppError(
-                  'BOT_STATE_UNAVAILABLE',
-                  'The service did not include this bot in its state snapshot. Nothing was sent.',
+                await this.confirmDefaultSession(
+                  frame.agentState,
+                  backend,
+                  id,
+                  combined,
                 );
               this.ready = true;
             }
@@ -112,6 +120,39 @@ class Monitor {
       }
     })();
   }
+  private async confirmDefaultSession(
+    state: NonNullable<Frame['agentState']>,
+    backend: Backend,
+    id: Identity,
+    signal: AbortSignal,
+  ) {
+    // Idle bots can appear only in client. Confirm the default
+    // session by a targeted read, never infer idle from absence.
+    const { agentId, sessionId } = this.contact;
+    const identified = state.client?.some((c) => c.agentId === agentId);
+    const otherSession = state.live.some((s) => s.agentId === agentId);
+    const status =
+      !sessionId && identified && !otherSession
+        ? await backend.agentStatus(agentId, id, signal)
+        : undefined;
+    if (
+      !status ||
+      status.agentId !== agentId ||
+      status.client?.agentId !== agentId ||
+      (status.live &&
+        (status.live.agentId !== agentId ||
+          status.live.sessionId !== sessionId))
+    )
+      throw new AppError(
+        'BOT_STATE_UNAVAILABLE',
+        'Could not verify the bot and session in the state snapshot. No new message was sent.',
+      );
+    if (status.live) this.updateLive(status.live);
+    if (status.isRunning) {
+      this.busy = true;
+      this.sawBusy = true;
+    }
+  }
   private updateLive(live: Live) {
     const busy =
       live.isRunning ||
@@ -138,6 +179,7 @@ class Monitor {
         );
       await sleep(25, signal);
     }
+    if (this.error) throw this.error;
   }
   replies() {
     return [...this.entries.values()]

@@ -137,6 +137,30 @@ describe('RPC transport', () => {
     expect(results).toHaveLength(2);
     expect(results[1]?.agentState?.snapshot).toBe(true);
   });
+  it('checks exactly one bot and ignores previews and ambiguous results', async () => {
+    const status = {
+      agentId: 'a',
+      client: { agentId: 'a', lastMessagePreview: 'private' },
+    };
+    const f = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ statuses: [status] })),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ statuses: [status, status] })),
+      );
+    const b = new Backend(readConfig({}), auth, new Redactor(), f);
+    const signal = new AbortController().signal;
+    expect(await b.agentStatus('a', id, signal)).toEqual({
+      agentId: 'a',
+      client: { agentId: 'a' },
+      isRunning: false,
+    });
+    expect(f.mock.calls[0][0]).toMatch(/ListGrokBotAgentStatuses$/);
+    expect(JSON.parse(f.mock.calls[0][1].body)).toEqual({ agentIds: ['a'] });
+    expect(await b.agentStatus('a', id, signal)).toBeUndefined();
+  });
   it('fails closed on oversized stream frames', async () => {
     const bytes = Buffer.alloc(5);
     bytes.writeUInt32BE(9 * 1024 * 1024, 1);
