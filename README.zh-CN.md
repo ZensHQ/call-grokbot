@@ -29,14 +29,14 @@ https://github.com/user-attachments/assets/d89194ec-7d43-44d2-9116-a3007e1f2c22
 
 macOS 读取官方 CLI 的钥匙串，Linux / Windows 读取官方 CLI 的认证文件；不要把 token 复制进 MCP 配置。真实账号插件流程已在 macOS 验证，Linux / Windows 有 CI 覆盖，但真实账号登录尚未实测。
 
-当前**插件版本为 0.1.2**，使用的 **npm 程序版本仍为 0.1.1**。启动命令固定使用 npm 官方 tarball 地址，避免 npm 误用当前同名源码仓库，修复 `command not found` 和 MCP `CONNECTION_CLOSED`，同时兼容空缓存首次启动；不需要全局安装 npm 包。
+当前**插件版本为 0.1.3**，使用的 **npm 程序版本为 0.1.3**。启动命令固定使用 npm 官方 tarball 地址，避免 npm 误用当前同名源码仓库，修复 `command not found` 和 MCP `CONNECTION_CLOSED`，同时兼容空缓存首次启动；不需要全局安装 npm 包。
 
 ## Codex 插件：安装、登录与调用
 
 ### 1. 在终端安装插件
 
 ```sh
-codex plugin marketplace add ZensHQ/call-grokbot --ref plugin-v0.1.2
+codex plugin marketplace add ZensHQ/call-grokbot --ref plugin-v0.1.3
 codex plugin add call-grokbot@call-grokbot
 codex plugin list
 ```
@@ -46,8 +46,8 @@ codex plugin list
 ### 2. 在终端登录 Bot 所属账号
 
 ```sh
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.1.tgz login
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.1.tgz doctor
+npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz login
+npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz doctor
 ```
 
 `login` 调用官方 `agent login`。在浏览器中选择 **Bot 所属账号**，完成可能出现的安全检查。随后 `doctor` 应显示 `"authenticated": true`、`"authMode": "browser"` 和 `"cursorCliFound": true`，不会输出凭据。
@@ -97,11 +97,11 @@ claude plugin list
 ### 2. 在终端登录 Bot 所属账号
 
 ```sh
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.1.tgz login
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.1.tgz doctor
+npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz login
+npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz doctor
 ```
 
-在官方浏览器登录流程中选择 Bot 所属账号。检查 `doctor` 返回的 `"authenticated": true`、`"authMode": "browser"` 和 `"cursorCliFound": true`。如果同一台电脑已经为 Codex 插件完成登录，两种插件共用官方 CLI 会话，运行 `npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.1.tgz doctor` 确认即可，不必重复登录。
+在官方浏览器登录流程中选择 Bot 所属账号。检查 `doctor` 返回的 `"authenticated": true`、`"authMode": "browser"` 和 `"cursorCliFound": true`。如果同一台电脑已经为 Codex 插件完成登录，两种插件共用官方 CLI 会话，运行 `npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz doctor` 确认即可，不必重复登录。
 
 ### 3. 检查连接，打开新 Claude Code 会话
 
@@ -133,10 +133,10 @@ claude
 
 | 现象 | 处理方法 |
 | --- | --- |
-| `call-grokbot: command not found` | 插件不会安装全局命令。在终端使用 `npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.1.tgz login` 或 `npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.1.tgz doctor`。 |
-| 在 call-grokbot 源码目录报 `command not found` 或 `CONNECTION_CLOSED` | 更新到插件 0.1.2，使用固定的 npm tarball 地址。只修改终端命令不会自动更新已安装插件的启动配置；旧的 `--global` 临时方案在空缓存下仍可能失败。 |
+| `call-grokbot: command not found` | 插件不会安装全局命令。在终端使用 `npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz login` 或 `npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz doctor`。 |
+| 在 call-grokbot 源码目录报 `command not found` 或 `CONNECTION_CLOSED` | 更新到插件 0.1.3，使用固定的 npm tarball 地址。只修改终端命令不会自动更新已安装插件的启动配置；旧的 `--global` 临时方案在空缓存下仍可能失败。 |
 | `CLI_MISSING` | 安装上面链接中的 Cursor 官方 CLI。若安装在非标准位置，用 `CALL_GROKBOT_CURSOR_CLI` 指定可执行文件的绝对路径。 |
-| `AUTH_REQUIRED` / `AUTH_EXPIRED` | 重新运行固定版本的 `npx` 登录命令，完成浏览器登录后运行 `npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.1.tgz doctor`。MCP 启动不会自动打开登录页。 |
+| `AUTH_REQUIRED` / `AUTH_EXPIRED` | 重新运行固定版本的 `npx` 登录命令，完成浏览器登录后运行 `npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz doctor`。MCP 启动不会自动打开登录页。 |
 | 看不到 skill 或 MCP 工具 | 用 `codex plugin list` 或 `claude plugin list` 确认插件已安装并启用，再打开新会话。只有 MCP 配置时不会带有 skill。 |
 | Claude Code 提示工具不可用或仍在连接 | 等待 MCP 启动，用 `claude mcp list` 检查；确认已连接后，若原会话仍看不到工具，再开新会话。对可能已经发送的任务不要重发。 |
 | 找不到 Bot 或返回 403 | 核对 Bot 精确名称及浏览器登录账号。登录有效不等于拥有未公开 RPC 的访问权限；参见下方“并发与恢复”。 |
@@ -148,7 +148,7 @@ Codex marketplace 若固定在旧 tag，不会自动跳到新 tag。在终端执
 ```sh
 codex plugin remove call-grokbot@call-grokbot
 codex plugin marketplace remove call-grokbot
-codex plugin marketplace add ZensHQ/call-grokbot --ref plugin-v0.1.2
+codex plugin marketplace add ZensHQ/call-grokbot --ref plugin-v0.1.3
 codex plugin add call-grokbot@call-grokbot
 ```
 
@@ -168,14 +168,14 @@ claude plugin update call-grokbot@call-grokbot --scope user
 先在终端完成相同的登录检查：
 
 ```sh
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.1.tgz login
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.1.tgz doctor
+npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz login
+npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz doctor
 ```
 
 Codex 在终端注册：
 
 ```sh
-codex mcp add call-grokbot -- npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.1.tgz
+codex mcp add call-grokbot -- npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz
 ```
 
 若需要 Bot 白名单和更长超时，在 `~/.codex/config.toml` 中配置同一个条目：
@@ -183,7 +183,7 @@ codex mcp add call-grokbot -- npx --yes https://registry.npmjs.org/call-grokbot/
 ```toml
 [mcp_servers.call-grokbot]
 command = "npx"
-args = ["--yes", "https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.1.tgz"]
+args = ["--yes", "https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz"]
 startup_timeout_sec = 30
 tool_timeout_sec = 660
 env = { CALL_GROKBOT_AGENTS = "研究助手" }
@@ -192,7 +192,7 @@ env = { CALL_GROKBOT_AGENTS = "研究助手" }
 Claude Code 在终端注册：
 
 ```sh
-claude mcp add --transport stdio --scope user call-grokbot -- npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.1.tgz
+claude mcp add --transport stdio --scope user call-grokbot -- npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz
 ```
 
 也可以在可信项目中使用下面的 `.mcp.json`，代替 user 范围的配置：
@@ -202,7 +202,7 @@ claude mcp add --transport stdio --scope user call-grokbot -- npx --yes https://
   "mcpServers": {
     "call-grokbot": {
       "command": "npx",
-      "args": ["--yes", "https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.1.tgz"],
+      "args": ["--yes", "https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz"],
       "env": {
         "CALL_GROKBOT_AUTH_MODE": "browser",
         "CALL_GROKBOT_AGENTS": "研究助手"
@@ -216,7 +216,7 @@ claude mcp add --transport stdio --scope user call-grokbot -- npx --yes https://
 
 ## 可选：全局安装或源码运行
 
-若希望直接使用 `call-grokbot` 命令，可以先运行 `npm install --global call-grokbot@0.1.1`，然后用 `call-grokbot login`、`doctor` 等子命令代替固定版本的 `npx` 写法。
+若希望直接使用 `call-grokbot` 命令，可以先运行 `npm install --global call-grokbot@0.1.3`，然后用 `call-grokbot login`、`doctor` 等子命令代替固定版本的 `npx` 写法。
 
 源码运行：
 
@@ -247,9 +247,9 @@ Bot 看不到 IDE 会话、文件或前面的工具结果。消息中应包含�
 ## 到期、续期与退出
 
 ```sh
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.1.tgz auth status
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.1.tgz auth refresh
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.1.tgz logout
+npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz auth status
+npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz auth refresh
+npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz logout
 ```
 
 默认认证为 `browser`，即使环境中存在 `CURSOR_API_KEY` 也不会自动切换。浏览器位于另一台电脑时，可以设置 `NO_OPEN_BROWSER=1` 运行登录，让官方 CLI 输出登录链接。源码运行时，使用 `node /绝对路径/call-grokbot/dist/cli.js` 执行这些子命令。
@@ -292,3 +292,5 @@ CALL_GROKBOT_LIVE_AGENT="测试 Bot 名称" npm run test:live
 这会向真实对话发送一条 PONG 消息，验证 stdio MCP、续读、完成判断和完成后的 interrupt。主动中断等待中的任务、取消、账号切换、并发写入和认证异常由自动化夹具测试覆盖。真实账号验证平台为 macOS；其他系统的账号登录尚未实测。
 
 作者：[Zens AI](https://zens.ai)。更多边界见 [验证说明](docs/verification.md)。许可证 MIT。
+
+MCP Registry 中的名称为 **`ai.zens/call-grokbot`**。参见 [Registry 发布与隐私说明（英文）](docs/registry.md)。

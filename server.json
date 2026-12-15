@@ -1,0 +1,32 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "ai.zens/call-grokbot",
+  "title": "Call Grok Bot",
+  "description": "Consult existing Grok Bots from Codex and Claude Code using official Cursor browser login.",
+  "repository": {
+    "url": "https://github.com/ZensHQ/call-grokbot",
+    "source": "github"
+  },
+  "version": "0.1.4",
+  "websiteUrl": "https://zens.ai",
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "call-grokbot",
+      "version": "0.1.3",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "CALL_GROKBOT_AUTH_MODE",
+          "description": "Use the official Cursor CLI browser session. Run call-grokbot login before use.",
+          "value": "browser",
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}

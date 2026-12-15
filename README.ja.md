@@ -29,14 +29,14 @@ https://github.com/user-attachments/assets/d89194ec-7d43-44d2-9116-a3007e1f2c22
 
 macOS では公式 CLI のキーチェーン項目、Linux と Windows では公式 CLI の認証ファイルを読み取ります。トークンを MCP 設定にコピーしないでください。実アカウントでのプラグイン検証は macOS で実施しています。Linux と Windows は CI で検証していますが、実アカウントでのログインは未検証です。
 
-**プラグイン 0.1.2** は **npm 実行パッケージ 0.1.1** を使います。npm 公式 tarball の URL を固定することで、現在の同名ソースディレクトリが実行対象として誤って使われるのを防ぎます。本リポジトリ内の `command not found` と MCP の `CONNECTION_CLOSED` を解消し、キャッシュが空の初回起動にも対応します。グローバルインストールは不要です。
+**プラグイン 0.1.3** は **npm 実行パッケージ 0.1.3** を使います。npm 公式 tarball の URL を固定することで、現在の同名ソースディレクトリが実行対象として誤って使われるのを防ぎます。本リポジトリ内の `command not found` と MCP の `CONNECTION_CLOSED` を解消し、キャッシュが空の初回起動にも対応します。グローバルインストールは不要です。
 
 ## Codex プラグインの導入
 
 ### 1. ターミナルでプラグインをインストール
 
 ```sh
-codex plugin marketplace add ZensHQ/call-grokbot --ref plugin-v0.1.2
+codex plugin marketplace add ZensHQ/call-grokbot --ref plugin-v0.1.3
 codex plugin add call-grokbot@call-grokbot
 codex plugin list
 ```
@@ -46,8 +46,8 @@ codex plugin list
 ### 2. ターミナルから Bot のアカウントにログイン
 
 ```sh
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.1.tgz login
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.1.tgz doctor
+npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz login
+npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz doctor
 ```
 
 `login` は公式 Cursor CLI の `agent login` を呼び出します。ブラウザーで Bot を所有するアカウントを選択し、必要なセキュリティ確認を完了してください。`doctor` が `"authenticated": true`、`"authMode": "browser"`、`"cursorCliFound": true` を返せば準備完了です。認証情報は表示されません。
@@ -97,8 +97,8 @@ claude plugin list
 ### 2. ターミナルから Bot のアカウントにログイン
 
 ```sh
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.1.tgz login
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.1.tgz doctor
+npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz login
+npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz doctor
 ```
 
 公式 Cursor CLI のブラウザーログインで Bot を所有するアカウントを選びます。`doctor` の結果で `"authenticated": true`、`"authMode": "browser"`、`"cursorCliFound": true` を確認してください。同じマシンで Codex プラグイン用にログイン済みなら、その公式 CLI セッションを共有できます。上記の `doctor` コマンドで確認すれば、再ログインは不要です。
@@ -134,7 +134,7 @@ claude
 | 症状 | 対処方法 |
 | --- | --- |
 | `call-grokbot: command not found` | プラグインはグローバルの実行コマンドを追加しません。上記の公式 tarball URL を使う `npx` コマンドで `login` または `doctor` を実行してください。 |
-| ソースディレクトリ内で `command not found` または `CONNECTION_CLOSED` | プラグイン 0.1.2 に更新し、固定した npm tarball URL を使ってください。ターミナルのコマンドを直すだけでは、インストール済みプラグインの設定は変わりません。以前の `--global` 回避策は空のキャッシュで失敗する場合があります。 |
+| ソースディレクトリ内で `command not found` または `CONNECTION_CLOSED` | プラグイン 0.1.3 に更新し、固定した npm tarball URL を使ってください。ターミナルのコマンドを直すだけでは、インストール済みプラグインの設定は変わりません。以前の `--global` 回避策は空のキャッシュで失敗する場合があります。 |
 | `CLI_MISSING` | 上記リンクから Cursor 公式 CLI をインストールしてください。標準以外の場所なら、`CALL_GROKBOT_CURSOR_CLI` に実行ファイルの絶対パスを指定します。 |
 | `AUTH_REQUIRED` または `AUTH_EXPIRED` | バージョン固定の `npx` ログインコマンドを再実行し、ブラウザーログイン後に `doctor` を実行してください。MCP 起動時にブラウザーが自動で開くことはありません。 |
 | スキルや MCP ツールが表示されない | `codex plugin list` または `claude plugin list` でインストールと有効化を確認し、新しいセッションを開いてください。MCP だけの設定にはスキルは含まれません。 |
@@ -148,7 +148,7 @@ Codex のマーケットプレイスを古いタグに固定している場合�
 ```sh
 codex plugin remove call-grokbot@call-grokbot
 codex plugin marketplace remove call-grokbot
-codex plugin marketplace add ZensHQ/call-grokbot --ref plugin-v0.1.2
+codex plugin marketplace add ZensHQ/call-grokbot --ref plugin-v0.1.3
 codex plugin add call-grokbot@call-grokbot
 ```
 
@@ -168,14 +168,14 @@ claude plugin update call-grokbot@call-grokbot --scope user
 最初に、同じログイン確認をターミナルで実行します。
 
 ```sh
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.1.tgz login
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.1.tgz doctor
+npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz login
+npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz doctor
 ```
 
 Codex のサーバー登録：
 
 ```sh
-codex mcp add call-grokbot -- npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.1.tgz
+codex mcp add call-grokbot -- npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz
 ```
 
 Bot の許可リストや長めのタイムアウトが必要なら、同じエントリーを `~/.codex/config.toml` で設定します。
@@ -183,7 +183,7 @@ Bot の許可リストや長めのタイムアウトが必要なら、同じエ�
 ```toml
 [mcp_servers.call-grokbot]
 command = "npx"
-args = ["--yes", "https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.1.tgz"]
+args = ["--yes", "https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz"]
 startup_timeout_sec = 30
 tool_timeout_sec = 660
 env = { CALL_GROKBOT_AGENTS = "Research Bot" }
@@ -192,7 +192,7 @@ env = { CALL_GROKBOT_AGENTS = "Research Bot" }
 Claude Code のサーバー登録：
 
 ```sh
-claude mcp add --transport stdio --scope user call-grokbot -- npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.1.tgz
+claude mcp add --transport stdio --scope user call-grokbot -- npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz
 ```
 
 user スコープの登録の代わりに、信頼するプロジェクトの `.mcp.json` に設定することもできます。
@@ -202,7 +202,7 @@ user スコープの登録の代わりに、信頼するプロジェクトの `.
   "mcpServers": {
     "call-grokbot": {
       "command": "npx",
-      "args": ["--yes", "https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.1.tgz"],
+      "args": ["--yes", "https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz"],
       "env": {
         "CALL_GROKBOT_AUTH_MODE": "browser",
         "CALL_GROKBOT_AGENTS": "Research Bot"
@@ -216,7 +216,7 @@ user スコープの登録の代わりに、信頼するプロジェクトの `.
 
 ## 任意：グローバルインストールまたはソースからの実行
 
-グローバルのコマンドを使いたい場合は `npm install --global call-grokbot@0.1.1` を実行してください。その後は固定 URL の `npx` に代えて、`call-grokbot login`、`call-grokbot doctor` などを直接実行できます。
+グローバルのコマンドを使いたい場合は `npm install --global call-grokbot@0.1.3` を実行してください。その後は固定 URL の `npx` に代えて、`call-grokbot login`、`call-grokbot doctor` などを直接実行できます。
 
 ソースから実行する場合：
 
@@ -251,9 +251,9 @@ node dist/cli.js doctor
 ## 有効期限・再ログイン・ログアウト
 
 ```sh
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.1.tgz auth status
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.1.tgz auth refresh
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.1.tgz logout
+npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz auth status
+npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz auth refresh
+npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz logout
 ```
 
 既定の認証方式は `browser` で、`CURSOR_API_KEY` が設定されていても変わりません。別のマシンのブラウザーを使う場合は、`NO_OPEN_BROWSER=1` を設定してログインし、公式 CLI が表示する URL を開いてください。
@@ -317,3 +317,5 @@ CALL_GROKBOT_LIVE_AGENT="Your Test Bot" npm run test:live
 `Your Test Bot` はテスト用 Bot の正確な名前に置き換えてください。実際の PONG メッセージを送信し、差分読み取りと完了判定を検証して、完了後に interrupt を呼びます。Bot のプロフィールは変更しません。実アカウントのテスト成果物は Git 管理対象外で、認証情報を含みません。検証範囲は[検証内容（英語）](docs/verification.md)を参照してください。
 
 開発：[Zens AI](https://zens.ai)。ライセンス：MIT。独立実装と参考資料については [NOTICE.md（英語）](NOTICE.md)を参照してください。
+
+MCP Registry での名前は **`ai.zens/call-grokbot`** です。詳しくは [Registry への公開とプライバシー（英語）](docs/registry.md)をご覧ください。
