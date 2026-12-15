@@ -232,6 +232,27 @@ describe('conversation lifecycle', () => {
     expect(result.earlierReplies).toEqual(['prior unread reply']);
     expect(result.reply).toBe('fixture-reply');
   });
+  it('keeps a historical card separate from a new answer and advances once', async () => {
+    const f = fixture(dir);
+    await f.conversations.ask({ message: 'first', wait_seconds: 1 });
+    f.backend.entries.push({
+      seq: '2',
+      entryKind: 'send-message',
+      body: Buffer.from(
+        JSON.stringify({
+          message: { type: 'widget', widget: { text: 'private' } },
+        }),
+      ).toString('base64'),
+    });
+    const r = await f.conversations.ask({ message: 'next', wait_seconds: 1 });
+    expect(r.earlierReplies).toEqual(['[Grok Bot: widget. View in the app.]']);
+    expect(r.reply).toBe('fixture-reply');
+    expect(r.status).toBe('finished');
+    expect(
+      (await f.conversations.check({ wait_seconds: 0 })).reply,
+    ).toBeUndefined();
+    expect(f.backend.sends).toHaveLength(2);
+  });
   it('filters local contact metadata through the configured allowlist', async () => {
     const f = fixture(dir);
     await f.conversations.ask({ message: 'first', wait_seconds: 1 });

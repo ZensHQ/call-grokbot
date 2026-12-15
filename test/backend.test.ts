@@ -214,6 +214,40 @@ describe('delivered replies', () => {
       }),
     ).toBe('PONG');
   });
+  it.each(['connector', 'widget', 'user-form', 'scm-connect', 'attachment'])(
+    'reports %s without exposing payload data',
+    (type) => {
+      const entry = {
+        seq: '10',
+        entryKind: 'send-message',
+        body: Buffer.from(
+          JSON.stringify({
+            kind: 'send-message',
+            message: {
+              type,
+              url: 'private',
+              source_path: 'private',
+              accountKey: 'private',
+              formRequest: { value: 'private' },
+            },
+            respondedValue: 'private',
+          }),
+        ).toString('base64'),
+      };
+      expect(replyText(entry)).toBe(`[Grok Bot: ${type}. View in the app.]`);
+    },
+  );
+  it('keeps unsupported typed messages unread', () => {
+    expect(() =>
+      replyText({
+        seq: '11',
+        entryKind: 'send-message',
+        body: Buffer.from(
+          JSON.stringify({ message: { type: 'future-card' } }),
+        ).toString('base64'),
+      }),
+    ).toThrowError(expect.objectContaining({ code: 'BODY_UNAVAILABLE' }));
+  });
   it('does not silently consume an omitted or unknown message body', () => {
     expect(() =>
       replyText({ seq: '1', entryKind: 'send-message', bodyOmitted: true }),

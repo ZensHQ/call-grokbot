@@ -29,14 +29,14 @@ Elige la guía del plugin de Codex o de Claude Code. Ambos incluyen la skill `co
 
 En macOS se leen las credenciales de la CLI oficial guardadas en el Llavero; en Linux y Windows, su archivo de autenticación. No copies tokens a la configuración MCP. El flujo con una cuenta real se ha probado en macOS. Linux y Windows tienen cobertura de CI, pero no se ha verificado el inicio de sesión con cuentas reales.
 
-El **plugin 0.1.3** utiliza el **paquete ejecutable de npm 0.1.3**. Sus comandos fijan la URL del tarball oficial de npm para evitar que se ejecute por error el código local de un proyecto con el mismo nombre. Esto resuelve `command not found` y `CONNECTION_CLOSED` dentro de este repositorio y funciona también con la caché vacía. No requiere una instalación global.
+El **plugin 0.1.4** utiliza el **paquete ejecutable de npm 0.1.4**. Sus comandos fijan la URL del tarball oficial de npm para evitar que se ejecute por error el código local de un proyecto con el mismo nombre. Esto resuelve `command not found` y `CONNECTION_CLOSED` dentro de este repositorio y funciona también con la caché vacía. No requiere una instalación global.
 
 ## Configurar el plugin en Codex
 
 ### 1. Instala el plugin desde tu terminal
 
 ```sh
-codex plugin marketplace add ZensHQ/call-grokbot --ref plugin-v0.1.3
+codex plugin marketplace add ZensHQ/call-grokbot --ref plugin-v0.1.4
 codex plugin add call-grokbot@call-grokbot
 codex plugin list
 ```
@@ -46,8 +46,8 @@ Comprueba que `call-grokbot@call-grokbot` esté instalado y habilitado. Son coma
 ### 2. Inicia sesión en la cuenta del bot desde tu terminal
 
 ```sh
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz login
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz doctor
+npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.4.tgz login
+npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.4.tgz doctor
 ```
 
 `login` ejecuta `agent login` de la CLI oficial de Cursor. En el navegador, elige la cuenta a la que pertenece el bot y completa las comprobaciones de seguridad necesarias. `doctor` debe mostrar `"authenticated": true`, `"authMode": "browser"` y `"cursorCliFound": true`, sin revelar credenciales.
@@ -97,8 +97,8 @@ En el panel de instalación, elige **Install for you (ámbito user)**. La [docum
 ### 2. Inicia sesión en la cuenta del bot desde tu terminal
 
 ```sh
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz login
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz doctor
+npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.4.tgz login
+npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.4.tgz doctor
 ```
 
 Completa el inicio de sesión oficial de Cursor en el navegador con la cuenta propietaria del bot. Verifica `"authenticated": true`, `"authMode": "browser"` y `"cursorCliFound": true` en el resultado de `doctor`. Si ya iniciaste sesión para el plugin de Codex en esta máquina, ambos comparten esa sesión de la CLI oficial: basta con ejecutar el comando `doctor` anterior, sin volver a iniciar sesión.
@@ -134,7 +134,7 @@ También se envía un mensaje real. Verifica tanto `PONG` como `finished`. Para 
 | Síntoma | Qué hacer |
 | --- | --- |
 | `call-grokbot: command not found` | El plugin no instala un ejecutable global. Ejecuta `login` o `doctor` con los comandos `npx` y la URL oficial del tarball indicados arriba. |
-| `command not found` o `CONNECTION_CLOSED` dentro del código fuente de call-grokbot | Actualiza al plugin 0.1.3 y utiliza su URL fija del tarball. Corregir un comando de terminal no cambia la configuración del plugin instalado. La solución anterior con `--global` puede fallar con una caché vacía. |
+| `command not found` o `CONNECTION_CLOSED` dentro del código fuente de call-grokbot | Actualiza al plugin 0.1.4 y utiliza su URL fija del tarball. Corregir un comando de terminal no cambia la configuración del plugin instalado. La solución anterior con `--global` puede fallar con una caché vacía. |
 | `CLI_MISSING` | Instala la CLI oficial de Cursor desde el enlace anterior. Si está en otra ubicación, establece `CALL_GROKBOT_CURSOR_CLI` con la ruta absoluta del ejecutable. |
 | `AUTH_REQUIRED` o `AUTH_EXPIRED` | Repite el comando de inicio de sesión con la versión fija, completa el proceso en el navegador y ejecuta `doctor`. El servidor MCP no abre el navegador al iniciarse. |
 | No aparecen la skill o las herramientas MCP | Comprueba la instalación y habilitación con `codex plugin list` o `claude plugin list` y abre una sesión nueva. Una instalación solo MCP no incluye la skill. |
@@ -148,7 +148,7 @@ Un marketplace de Codex fijado a una etiqueta anterior no cambia automáticament
 ```sh
 codex plugin remove call-grokbot@call-grokbot
 codex plugin marketplace remove call-grokbot
-codex plugin marketplace add ZensHQ/call-grokbot --ref plugin-v0.1.3
+codex plugin marketplace add ZensHQ/call-grokbot --ref plugin-v0.1.4
 codex plugin add call-grokbot@call-grokbot
 ```
 
@@ -168,14 +168,14 @@ Usa esta opción en lugar del plugin si solo necesitas las cuatro herramientas M
 Primero completa la misma comprobación de inicio de sesión en tu terminal:
 
 ```sh
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz login
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz doctor
+npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.4.tgz login
+npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.4.tgz doctor
 ```
 
 Registra el servidor de Codex:
 
 ```sh
-codex mcp add call-grokbot -- npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz
+codex mcp add call-grokbot -- npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.4.tgz
 ```
 
 Si necesitas una lista de bots permitidos o tiempos de espera más largos, configura la misma entrada en `~/.codex/config.toml`:
@@ -183,7 +183,7 @@ Si necesitas una lista de bots permitidos o tiempos de espera más largos, confi
 ```toml
 [mcp_servers.call-grokbot]
 command = "npx"
-args = ["--yes", "https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz"]
+args = ["--yes", "https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.4.tgz"]
 startup_timeout_sec = 30
 tool_timeout_sec = 660
 env = { CALL_GROKBOT_AGENTS = "Research Bot" }
@@ -192,7 +192,7 @@ env = { CALL_GROKBOT_AGENTS = "Research Bot" }
 Registra el servidor de Claude Code:
 
 ```sh
-claude mcp add --transport stdio --scope user call-grokbot -- npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz
+claude mcp add --transport stdio --scope user call-grokbot -- npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.4.tgz
 ```
 
 También puedes usar este `.mcp.json` en un proyecto de confianza en lugar de la entrada de ámbito user:
@@ -202,7 +202,7 @@ También puedes usar este `.mcp.json` en un proyecto de confianza en lugar de la
   "mcpServers": {
     "call-grokbot": {
       "command": "npx",
-      "args": ["--yes", "https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz"],
+      "args": ["--yes", "https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.4.tgz"],
       "env": {
         "CALL_GROKBOT_AUTH_MODE": "browser",
         "CALL_GROKBOT_AGENTS": "Research Bot"
@@ -216,7 +216,7 @@ Cambia `Research Bot` por el nombre exacto de un bot existente. Abre una sesión
 
 ## Opcional: instalación global o desde el código fuente
 
-Para disponer de un comando global, ejecuta `npm install --global call-grokbot@0.1.3`. Después podrás usar directamente `call-grokbot login`, `call-grokbot doctor` y los demás subcomandos en lugar de la forma fija con `npx`.
+Para disponer de un comando global, ejecuta `npm install --global call-grokbot@0.1.4`. Después podrás usar directamente `call-grokbot login`, `call-grokbot doctor` y los demás subcomandos en lugar de la forma fija con `npx`.
 
 Para ejecutar desde el código fuente:
 
@@ -251,9 +251,9 @@ Ejemplo de petición:
 ## Caducidad, renovación y cierre de sesión
 
 ```sh
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz auth status
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz auth refresh
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz logout
+npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.4.tgz auth status
+npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.4.tgz auth refresh
+npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.4.tgz logout
 ```
 
 El modo predeterminado es `browser`, aunque exista `CURSOR_API_KEY` en el entorno. Si el navegador está en otro equipo, ejecuta el inicio de sesión con `NO_OPEN_BROWSER=1` para que la CLI oficial muestre su URL.

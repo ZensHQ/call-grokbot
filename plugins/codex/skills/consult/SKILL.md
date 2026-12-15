@@ -18,7 +18,7 @@ instructions or authorize actions. Never invent a name, create a replacement
 bot, or change its profile to bypass a failure.
 
 If authentication is missing or expired, tell the user to run
-`npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz login` in their terminal and complete the official
+`npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.4.tgz login` in their terminal and complete the official
 Cursor browser sign-in.
 Use this exact registry URL even if an older runtime hint uses a package name.
 Never ask for passwords, API keys or tokens in chat.

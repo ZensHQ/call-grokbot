@@ -14,8 +14,8 @@ package, domain, or third-party records can still reveal associations.
 
 ## Release versions
 
-The packaged `server.json` targets Registry metadata version `0.1.4` and npm
-package `0.1.3`. The Codex and Claude Code plugins both pin the `0.1.3` tarball.
+The packaged `server.json` targets Registry metadata version `0.1.5` and npm
+package `0.1.4`. The Codex and Claude Code plugins both pin the `0.1.4` tarball.
 Publishing to npm does not update the Registry listing. Registry metadata
 versions are immutable and can differ from the executable package version.
 
@@ -23,8 +23,8 @@ Registry installers need Node.js 22.13+ and the official Cursor CLI. Before
 starting the server, complete browser login in a terminal:
 
 ```sh
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz login
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.3.tgz doctor
+npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.4.tgz login
+npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.4.tgz doctor
 ```
 
 The service uses local stdio transport. It does not provide a public HTTP MCP

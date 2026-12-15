@@ -407,6 +407,20 @@ export class Backend {
   }
 }
 
+// These deliveries are visible in the app but have no MCP text payload.
+// Only expose their type. URLs, local paths and form responses stay private.
+const cardSchema = z.object({
+  message: z.object({
+    type: z.enum([
+      'connector',
+      'widget',
+      'user-form',
+      'scm-connect',
+      'attachment',
+    ]),
+  }),
+});
+
 export function replyText(entry: Entry): string | undefined {
   if (!['send-message', 'send-message/text'].includes(entry.entryKind))
     return undefined;
@@ -419,6 +433,9 @@ export function replyText(entry: Entry): string | undefined {
   if (text.startsWith('{') || text.startsWith('[')) {
     try {
       const value: unknown = JSON.parse(text);
+      const card = cardSchema.safeParse(value);
+      if (card.success)
+        return `[Grok Bot: ${card.data.message.type}. View in the app.]`;
       const parsed = z
         .object({
           text: z.string().optional(),
