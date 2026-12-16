@@ -1,12 +1,33 @@
 # call-grokbot
 
-**Codex** と **Claude Code** から、既存の **Grok Bot** に相談できます。ローカルで動作する stdio MCP サーバーを介して、必要な情報を含むタスクを一度だけ送信し、返信を差分で読み取り、必要に応じて処理を中断します。Bot は元の会話、記憶、接続済みツールをそのまま使います。
-
-**非公式プロジェクトです。Cursor / Anysphere、xAI / Grok、OpenAI、Anthropic との提携関係はなく、各社による承認やサポートも受けていません。** Grok Bot RPC の仕様は公開されておらず、変更される可能性があります。公開のモデル推論エンドポイントを提供するものではありません。
+**Codex**、**Claude Code**、**Google Antigravity** から、既存の **Grok Bot** に作業を依頼できます。Bot はこれまでの会話や記憶、接続済みのツールを引き続き使えます。
 
 [English](README.md) · [日本語](README.ja.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 
-[認証の詳細（英語）](docs/authentication.md)
+## TL;DR (クイックスタート)
+
+Node.js **22.13 以降**、npm、Git、[Cursor 公式 CLI](https://cursor.com/docs/cli/installation) を用意し、使いたい開発ツールにログインします。作成済みの Bot が 1 つ以上あれば、個人用 API キーは不要です。
+
+**1. ターミナルから一度だけログインします。** ブラウザーで Bot を所有する Cursor アカウントを選びます。ログイン済みなら 2 行目だけを実行します。
+
+```sh
+npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.5.tgz login
+npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.5.tgz doctor
+```
+
+ブラウザーでログインしたら、`doctor` に `"authenticated": true`、`"authMode": "browser"`、`"cursorCliFound": true` が表示されることを確認します。
+
+**2. 下の表から使いたいツールを選んで設定します。** 新しいチャットで右欄の例を試してください。一覧の取得では Bot にメッセージを送りません。
+
+| 設定手順 | 新しいチャットに入力する内容 |
+| --- | --- |
+| [Codex](#codex-プラグインの導入) | `$call-grokbot:consult 既存の Bot を一覧表示してください。メッセージは送信しないでください。` |
+| [Claude Code](#claude-code-プラグインの導入) | `/call-grokbot:consult 既存の Bot を一覧表示してください。メッセージは送信しないでください。` |
+| [Antigravity](#google-antigravity) | `call-grokbot の list で Bot の一覧を表示してください。メッセージは送らないでください。` |
+
+Codex と Claude Code のプラグインには `consult` スキルが含まれます。Antigravity は MCP に直接接続します。いずれも Cursor CLI のログイン状態を共有し、`npx` で指定バージョンを起動します。
+
+**非公式プロジェクトです。Cursor / Anysphere、xAI / Grok、OpenAI、Anthropic、Google との提携関係はなく、各社による承認やサポートも受けていません。** Grok Bot RPC の仕様は公開されておらず、変更される可能性があります。公開のモデル推論エンドポイントを提供するものではありません。
 
 ## デモ動画
 
@@ -18,18 +39,18 @@ https://github.com/user-attachments/assets/d89194ec-7d43-44d2-9116-a3007e1f2c22
 
 ![call-grokbot の構成図（英語）：ローカル MCP、タスクの流れ、ブラウザ認証、確実なタスク管理](https://raw.githubusercontent.com/ZensHQ/call-grokbot/main/docs/assets/core-logic-infographic-en-4k.png)
 
+<details>
+<summary>ログイン情報の保存先とバージョン</summary>
+
 ## 利用前の準備
-
-- Node.js **22.13 以降**、npm、Git をインストールしてください。
-- 使用する **Codex** または **Claude Code** をインストールし、ログインしてください。このアカウントと、後述する Cursor のログインは別です。
-- [Cursor 公式 CLI](https://cursor.com/docs/cli/installation) を別途インストールしてください。
-- Grok Bot を利用できるアカウントと、作成済みの Bot が一つ以上必要です。アプリに表示される正確な名前を使ってください。このツールが Bot を作成することはありません。
-
-以下の Codex または Claude Code のプラグイン手順を選んでください。どちらも `consult` スキルを同梱し、バージョンを固定した npm パッケージを `npx` で起動します。`call-grokbot` のグローバルインストール、ソースの取得、npm アカウント、個人用 API キーは不要です。
 
 macOS では公式 CLI のキーチェーン項目、Linux と Windows では公式 CLI の認証ファイルを読み取ります。トークンを MCP 設定にコピーしないでください。実アカウントでのプラグイン検証は macOS で実施しています。Linux と Windows は CI で検証していますが、実アカウントでのログインは未検証です。
 
 **プラグイン 0.1.5** は **npm 実行パッケージ 0.1.5** を使います。npm 公式 tarball の URL を固定することで、現在の同名ソースディレクトリが実行対象として誤って使われるのを防ぎます。本リポジトリ内の `command not found` と MCP の `CONNECTION_CLOSED` を解消し、キャッシュが空の初回起動にも対応します。グローバルインストールは不要です。
+
+[認証の詳細（英語）](docs/authentication.md)
+
+</details>
 
 ## Codex プラグインの導入
 
@@ -45,12 +66,7 @@ codex plugin list
 
 ### 2. ターミナルから Bot のアカウントにログイン
 
-```sh
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.5.tgz login
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.5.tgz doctor
-```
-
-`login` は公式 Cursor CLI の `agent login` を呼び出します。ブラウザーで Bot を所有するアカウントを選択し、必要なセキュリティ確認を完了してください。`doctor` が `"authenticated": true`、`"authMode": "browser"`、`"cursorCliFound": true` を返せば準備完了です。認証情報は表示されません。
+上の[共通のログイン手順](#tldr-クイックスタート)に従い、`doctor` に `"authenticated": true` と表示されることを確認します。
 
 ### 3. 新しい Codex セッションでスキルを呼び出す
 
@@ -66,6 +82,9 @@ codex
 $call-grokbot:consult 既存の Bot を一覧表示してください。メッセージは送信しないでください。
 ```
 
+<details>
+<summary>任意 · 実際にメッセージを送って PONG を確認</summary>
+
 一覧から正確な Bot 名を選びます。次の `Research Bot` は、実際の Bot 名に置き換えてください。
 
 ```text
@@ -74,6 +93,8 @@ $call-grokbot:consult 既存の Bot「Research Bot」に PONG とだけ返信す
 ```
 
 この操作は Bot の既存の会話に実際のメッセージを送信します。`PONG` の返信と `finished` 状態の両方を確認してください。最初の受領メッセージだけでは完了を意味しません。通常のタスクでは、PONG の依頼を、関連情報、制約、許可する操作、求める出力を含む指示に置き換えてください。
+
+</details>
 
 ## Claude Code プラグインの導入
 
@@ -96,12 +117,7 @@ claude plugin list
 
 ### 2. ターミナルから Bot のアカウントにログイン
 
-```sh
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.5.tgz login
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.5.tgz doctor
-```
-
-公式 Cursor CLI のブラウザーログインで Bot を所有するアカウントを選びます。`doctor` の結果で `"authenticated": true`、`"authMode": "browser"`、`"cursorCliFound": true` を確認してください。同じマシンで Codex プラグイン用にログイン済みなら、その公式 CLI セッションを共有できます。上記の `doctor` コマンドで確認すれば、再ログインは不要です。
+上の[共通のログイン手順](#tldr-クイックスタート)に従い、`doctor` に `"authenticated": true` と表示されることを確認します。
 
 ### 3. 接続を確認して新しい Claude Code セッションを開く
 
@@ -120,6 +136,9 @@ claude
 /call-grokbot:consult 既存の Bot を一覧表示してください。メッセージは送信しないでください。
 ```
 
+<details>
+<summary>任意 · 実際にメッセージを送って PONG を確認</summary>
+
 次の `Research Bot` を、一覧にある正確な名前に置き換えてください。
 
 ```text
@@ -128,6 +147,61 @@ claude
 ```
 
 これも実際のメッセージ送信です。`PONG` と `finished` の両方を確認してください。実作業の依頼には必要な内容を明記してください。Bot が Claude Code の会話やローカルファイルを自動で参照することはありません。
+
+</details>
+
+## Google Antigravity
+
+上の[共通のログイン手順](#tldr-クイックスタート)に従い、`doctor` に `"authenticated": true` と表示されることを確認します。
+
+[Antigravity CLI](https://antigravity.google/docs/getting-started/) をインストールし、Antigravity にログインしていない場合は `agy login` を実行します。一度登録すれば、すべてのプロジェクトで使えます。更新時も同じ登録コマンドを実行します。IDE のみを使う場合は、コマンドを省略し、下の手動設定を開いてください。
+
+```sh
+agy mcp add call-grokbot npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.5.tgz
+agy mcp list
+```
+
+**CLI の場合**
+
+`call-grokbot` が `enabled` になったら、`agy` で新しいセッションを開きます。`/mcp` でツールを確認できます。`consult` を付けずに普段の言葉で依頼し、初回は画面の案内に従って `list` を許可してください。非対話モードの `agy -p` では許可を求める画面が出ません。
+
+<details>
+<summary>Antigravity IDE のみを使う場合の設定</summary>
+
+エージェントのサイドパネルで **MCP Servers → Manage MCP Servers → View raw config** を開きます。`mcp_config.json` の `mcpServers` に、ほかの設定を残したまま下の `call-grokbot` を追加します。CLI で登録済みの場合は追加不要です。保存後に新しいチャットを開いてください。
+
+```json
+{
+  "mcpServers": {
+    "call-grokbot": {
+      "args": [
+        "--yes",
+        "https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.5.tgz"
+      ],
+      "command": "npx"
+    }
+  }
+}
+```
+
+</details>
+
+```text
+call-grokbot の list で Bot の一覧を表示してください。メッセージは送らないでください。
+```
+
+<details>
+<summary>任意 · 実際にメッセージを送って PONG を確認</summary>
+
+`Research Bot` を一覧にある正確な名前に置き換えます。次の例では実際にメッセージを送信します。`PONG` の返信と `finished` の両方を確認してください。
+
+```text
+call-grokbot で「Research Bot」に PONG とだけ返信するよう依頼してください。送信は一度だけにし、running の間は check で finished になるまで待ってください。
+```
+
+</details>
+
+[Google Antigravity · MCP](https://antigravity.google/docs/mcp/)
 
 ## 導入時のトラブルシューティング
 
@@ -161,16 +235,14 @@ claude plugin update call-grokbot@call-grokbot --scope user
 
 更新後は新しいセッションを開いてください。公式 Cursor CLI のログインはプラグインと独立しており、有効期限内なら再ログインは不要です。
 
+<details>
+<summary>その他のインストール方法</summary>
+
 ## 任意：MCP だけを設定する
 
 四つの MCP ツールだけが必要な場合は、プラグインの代わりにこの方法を使えます。同じクライアントで両方を導入するとツールが重複するため、どちらかを選んでください。この方法には `consult` スキルは含まれません。通常の文章で call-grokbot のツールを使うよう依頼します。
 
-最初に、同じログイン確認をターミナルで実行します。
-
-```sh
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.5.tgz login
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.5.tgz doctor
-```
+上の[共通のログイン手順](#tldr-クイックスタート)に従い、`doctor` に `"authenticated": true` と表示されることを確認します。
 
 Codex のサーバー登録：
 
@@ -231,6 +303,8 @@ node dist/cli.js doctor
 
 他のディレクトリからは `node /absolute/path/to/call-grokbot/dist/cli.js` を使います。JSON/TOML の MCP 設定では、`command` を `node`、`args` を `["/absolute/path/to/call-grokbot/dist/cli.js"]` にしてください。
 
+</details>
+
 ## 四つのツール
 
 | ツール | 用途 |
@@ -247,6 +321,9 @@ node dist/cli.js doctor
 依頼例：
 
 > Research Bot に、ここに貼り付けた二つのデプロイ案を比較してもらってください。この会話の遅延測定値と予算条件を含め、三つのトレードオフと推奨案を一つ求めてください。調査のみ行い、変更はしないでください。
+
+<details>
+<summary>認証・設定・復旧</summary>
 
 ## 有効期限・再ログイン・ログアウト
 
@@ -293,6 +370,11 @@ npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.5.tgz logou
 
 これらのツールは実アカウントの Bot の会話を操作します。Bot が IDE の情報を知るには、依頼に含める必要があります。含めたコードや文章はサービスに送信されます。返信には信頼できない外部情報が含まれる場合があります。許可リストはこのクライアントだけを制限し、ログインアカウント自体の権限は狭めません。ブラウザーのデバッグポート、保存済み Cookie の抽出、HTTP/SSE リスナー、承認の回避、Grok モデル契約のプロキシは使用しません。
 
+</details>
+
+<details>
+<summary>開発とテスト</summary>
+
 ## 開発とテスト
 
 ```sh
@@ -315,6 +397,8 @@ CALL_GROKBOT_LIVE_AGENT="Your Test Bot" npm run test:live
 ```
 
 `Your Test Bot` はテスト用 Bot の正確な名前に置き換えてください。実際の PONG メッセージを送信し、差分読み取りと完了判定を検証して、完了後に interrupt を呼びます。Bot のプロフィールは変更しません。実アカウントのテスト成果物は Git 管理対象外で、認証情報を含みません。検証範囲は[検証内容（英語）](docs/verification.md)を参照してください。
+
+</details>
 
 開発：[Zens AI](https://zens.ai)。ライセンス：MIT。独立実装と参考資料については [NOTICE.md（英語）](NOTICE.md)を参照してください。
 

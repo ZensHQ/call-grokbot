@@ -1,12 +1,33 @@
 # call-grokbot
 
-让 **Codex** 和 **Claude Code** 调用你已有的 **Grok Bot**：发送任务、增量读取回复、继续等待，以及停止当前任务。Bot 保留原来的对话、记忆和已连接工具。
-
-**非官方项目**，与 Cursor / Anysphere、xAI / Grok、OpenAI、Anthropic 没有隶属、背书或官方支持关系。Grok Bot RPC 尚未公开，可能随服务更新而变化。
+用 **Codex**、**Claude Code** 或 **Google Antigravity** 给已有的 **Grok Bot** 派任务。Bot 会保留原来的对话、记忆和已连接的工具。
 
 [English](README.md) · [日本語](README.ja.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 
-[认证细节（英文）](docs/authentication.md)
+## TL;DR (快速上手)
+
+准备好 Node.js **22.13+**、npm、Git 和 [Cursor 官方 CLI](https://cursor.com/docs/cli/installation)，并登录你常用的编程客户端。需要至少一个已有的 Bot，无需申请个人 API Key。
+
+**1. 在终端登录一次。** 在浏览器里选择 Bot 所属的 Cursor 账号。已登录的话，只运行第二条命令即可。
+
+```sh
+npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.5.tgz login
+npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.5.tgz doctor
+```
+
+完成浏览器登录后，检查 `doctor` 是否显示 `"authenticated": true`、`"authMode": "browser"` 和 `"cursorCliFound": true`。
+
+**2. 点击下表中的客户端名称完成配置。** 打开新会话，输入右侧示例。查询列表不会给 Bot 发消息。
+
+| 安装指南 | 在新会话中输入 |
+| --- | --- |
+| [Codex](#codex-插件安装登录与调用) | `$call-grokbot:consult 列出我已有的 Bot，不要发送消息。` |
+| [Claude Code](#claude-code-插件安装登录与调用) | `/call-grokbot:consult 列出我已有的 Bot，不要发送消息。` |
+| [Antigravity](#google-antigravity) | `请用 call-grokbot 的 list 列出我的 Bot，不要发送消息。` |
+
+Codex 和 Claude Code 插件自带 `consult` 技能。Antigravity 直接连接 MCP。三者共用 Cursor CLI 登录，均通过 `npx` 启动固定版本的程序。
+
+**非官方项目**，与 Cursor / Anysphere、xAI / Grok、OpenAI、Anthropic、Google 没有隶属、背书或官方支持关系。Grok Bot RPC 尚未公开，可能随服务更新而变化。
 
 ## 视频演示
 
@@ -18,18 +39,18 @@ https://github.com/user-attachments/assets/d89194ec-7d43-44d2-9116-a3007e1f2c22
 
 ![call-grokbot 架构图（英文）：本地 MCP 桥接、任务生命周期、浏览器登录和可靠任务处理](https://raw.githubusercontent.com/ZensHQ/call-grokbot/main/docs/assets/core-logic-infographic-en-4k.png)
 
+<details>
+<summary>登录信息存储与版本说明</summary>
+
 ## 开始前准备
-
-- 安装 Node.js **22.13+**、npm 和 Git。
-- 安装并登录你要使用的 **Codex** 或 **Claude Code**。客户端账号与下面的 Cursor 登录是两套独立认证。
-- 单独安装 [Cursor 官方 CLI](https://cursor.com/docs/cli/installation)。
-- 准备能使用 Grok Bot 的账号，以及至少一个已有 Bot。调用时使用 App 中显示的精确名称，本工具不会新建 Bot。
-
-选择下面的 **Codex 插件流程**或 **Claude Code 插件流程**。两种插件都自带 `consult` skill，并通过固定版本的 `npx` 启动 MCP；不需要全局安装 `call-grokbot`、克隆源码、登录 npm 或申请个人 API key。
 
 macOS 读取官方 CLI 的钥匙串，Linux / Windows 读取官方 CLI 的认证文件；不要把 token 复制进 MCP 配置。真实账号插件流程已在 macOS 验证，Linux / Windows 有 CI 覆盖，但真实账号登录尚未实测。
 
 当前**插件版本为 0.1.5**，使用的 **npm 程序版本为 0.1.5**。启动命令固定使用 npm 官方 tarball 地址，避免 npm 误用当前同名源码仓库，修复 `command not found` 和 MCP `CONNECTION_CLOSED`，同时兼容空缓存首次启动；不需要全局安装 npm 包。
+
+[认证细节（英文）](docs/authentication.md)
+
+</details>
 
 ## Codex 插件：安装、登录与调用
 
@@ -45,12 +66,7 @@ codex plugin list
 
 ### 2. 在终端登录 Bot 所属账号
 
-```sh
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.5.tgz login
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.5.tgz doctor
-```
-
-`login` 调用官方 `agent login`。在浏览器中选择 **Bot 所属账号**，完成可能出现的安全检查。随后 `doctor` 应显示 `"authenticated": true`、`"authMode": "browser"` 和 `"cursorCliFound": true`，不会输出凭据。
+按上面的[通用登录步骤](#tldr-快速上手)操作，确认 `doctor` 显示 `"authenticated": true`。
 
 ### 3. 打开新 Codex 会话并调用 skill
 
@@ -66,6 +82,9 @@ codex
 $call-grokbot:consult 列出我已有的 Bot，不要发送消息。
 ```
 
+<details>
+<summary>可选 · 发送一条真实的 PONG 测试消息</summary>
+
 从返回结果中选择一个精确名称，再发送测试请求。把下面的 `研究助手` 换成你自己的 Bot 名称：
 
 ```text
@@ -74,6 +93,8 @@ $call-grokbot:consult 请让已有 Bot「研究助手」只回复 PONG。
 ```
 
 这会在该 Bot 的真实对话中留下一条消息。验收时同时确认收到 `PONG` 和状态 `finished`，不能把“收到任务”当成完成。日常使用时，把测试请求换成完整任务说明，写明相关事实、限制、允许的操作和期望结果。
+
+</details>
 
 ## Claude Code 插件：安装、登录与调用
 
@@ -96,12 +117,7 @@ claude plugin list
 
 ### 2. 在终端登录 Bot 所属账号
 
-```sh
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.5.tgz login
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.5.tgz doctor
-```
-
-在官方浏览器登录流程中选择 Bot 所属账号。检查 `doctor` 返回的 `"authenticated": true`、`"authMode": "browser"` 和 `"cursorCliFound": true`。如果同一台电脑已经为 Codex 插件完成登录，两种插件共用官方 CLI 会话，运行 `npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.5.tgz doctor` 确认即可，不必重复登录。
+按上面的[通用登录步骤](#tldr-快速上手)操作，确认 `doctor` 显示 `"authenticated": true`。
 
 ### 3. 检查连接，打开新 Claude Code 会话
 
@@ -120,6 +136,9 @@ claude
 /call-grokbot:consult 列出我已有的 Bot，不要发送消息。
 ```
 
+<details>
+<summary>可选 · 发送一条真实的 PONG 测试消息</summary>
+
 把 `研究助手` 换成列表中已有 Bot 的精确名称，再发送：
 
 ```text
@@ -128,6 +147,61 @@ claude
 ```
 
 这同样会发送真实消息。确认收到 `PONG` 且任务状态为 `finished`。实际工作时，应把相关内容写进任务说明；Bot 不会自动看到 Claude Code 对话和本地项目文件。
+
+</details>
+
+## Google Antigravity
+
+按上面的[通用登录步骤](#tldr-快速上手)操作，确认 `doctor` 显示 `"authenticated": true`。
+
+安装 [Antigravity CLI](https://antigravity.google/docs/getting-started/)。如果还没登录 Antigravity，运行 `agy login`。在终端注册一次，所有项目均可使用。更新时重新执行同一条注册命令即可。只使用 IDE 的用户可以跳过命令，展开下方的手动配置。
+
+```sh
+agy mcp add call-grokbot npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.5.tgz
+agy mcp list
+```
+
+**在 CLI 中**
+
+确认 `call-grokbot` 显示为 `enabled`，再运行 `agy` 开启新会话。输入 `/mcp` 可以查看工具。直接用自然语言提问，无需加 `consult` 前缀。首次查询时按提示允许 `list`。非交互模式 `agy -p` 无法弹出授权提示。
+
+<details>
+<summary>只用 Antigravity IDE 时如何配置</summary>
+
+在智能体侧栏打开 **MCP Servers → Manage MCP Servers → View raw config**，将下面的 `call-grokbot` 条目合并到 `mcp_config.json` 的 `mcpServers` 中，保留其他服务。若已通过 CLI 添加该条目，无需重复配置。保存后打开新会话。
+
+```json
+{
+  "mcpServers": {
+    "call-grokbot": {
+      "args": [
+        "--yes",
+        "https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.5.tgz"
+      ],
+      "command": "npx"
+    }
+  }
+}
+```
+
+</details>
+
+```text
+请用 call-grokbot 的 list 列出我的 Bot，不要发送消息。
+```
+
+<details>
+<summary>可选 · 发送一条真实的 PONG 测试消息</summary>
+
+把 `研究助手` 换成列表中的精确名称。下面的请求会发送真实消息，请同时确认收到 `PONG` 且状态为 `finished`。
+
+```text
+用 call-grokbot 让「研究助手」只回复 PONG。只发送一次，状态为 running 时用 check 等到 finished，不要重发。
+```
+
+</details>
+
+[Google Antigravity · MCP](https://antigravity.google/docs/mcp/)
 
 ## 安装与连接排查
 
@@ -161,16 +235,14 @@ claude plugin update call-grokbot@call-grokbot --scope user
 
 更新后打开新会话。官方 Cursor CLI 登录独立于插件安装，有效期内无需重新登录。
 
+<details>
+<summary>高级安装方式</summary>
+
 ## 可选：只配置 MCP
 
 仅需要四个工具时，可以用下面的方式**代替插件安装**；同一客户端不要同时安装两套，以免出现重复工具。直接 MCP 配置不包含 `consult` skill，使用普通提示词要求客户端调用 call-grokbot 工具即可。
 
-先在终端完成相同的登录检查：
-
-```sh
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.5.tgz login
-npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.5.tgz doctor
-```
+按上面的[通用登录步骤](#tldr-快速上手)操作，确认 `doctor` 显示 `"authenticated": true`。
 
 Codex 在终端注册：
 
@@ -231,6 +303,8 @@ node dist/cli.js doctor
 
 在其他目录使用 `node /绝对路径/call-grokbot/dist/cli.js` 执行命令。MCP 配置中将 `command` 改成 `node`，`args` 改成 `["/绝对路径/call-grokbot/dist/cli.js"]`。
 
+</details>
+
 ## 四个工具
 
 | 工具 | 功能 |
@@ -243,6 +317,9 @@ node dist/cli.js doctor
 `wait_seconds` 默认 45，范围 0–600；0 表示读取初始快照后返回。`running` 要继续调用 `check`，不能再次 `ask`。`finished` 需要实际运行状态与完成证据，不能把一句“收到”当成任务结束。`ask` 和 `check` 都可能在 `earlierReplies` 中返回以前的未读回复，必须和本次答案分开。
 
 Bot 看不到 IDE 会话、文件或前面的工具结果。消息中应包含必要事实、限制、允许的行为和期望输出；不要发送凭据或无关私密信息。
+
+<details>
+<summary>认证、配置与故障恢复</summary>
 
 ## 到期、续期与退出
 
@@ -270,6 +347,11 @@ npx --yes https://registry.npmjs.org/call-grokbot/-/call-grokbot-0.1.5.tgz logou
 
 默认状态目录为 `~/.local/state/call-grokbot`（或 `$XDG_STATE_HOME/call-grokbot`），Windows 为 `%LOCALAPPDATA%/call-grokbot`。只保存联系人、游标、时间和待确认回执，不保存会话正文或令牌。POSIX 文件 0600、目录 0700；Windows 使用用户目录 ACL。
 
+</details>
+
+<details>
+<summary>开发与测试</summary>
+
 ## 功能测试
 
 ```sh
@@ -290,6 +372,8 @@ CALL_GROKBOT_LIVE_AGENT="测试 Bot 名称" npm run test:live
 ```
 
 这会向真实对话发送一条 PONG 消息，验证 stdio MCP、续读、完成判断和完成后的 interrupt。主动中断等待中的任务、取消、账号切换、并发写入和认证异常由自动化夹具测试覆盖。真实账号验证平台为 macOS；其他系统的账号登录尚未实测。
+
+</details>
 
 作者：[Zens AI](https://zens.ai)。更多边界见 [验证说明](docs/verification.md)。许可证 MIT。
 
